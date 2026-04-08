@@ -1,0 +1,14 @@
+[
+  {
+    "niveau": "FAIBLE",
+    "nb": 2
+  },
+  {
+    "niveau": "MOYEN",
+    "nb": 2
+  },
+  {
+    "niveau": "ÉLEVÉ",
+    "nb": 1
+  }
+]

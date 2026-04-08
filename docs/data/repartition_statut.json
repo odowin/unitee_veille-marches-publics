@@ -1,0 +1,14 @@
+[
+  {
+    "statut": "NEW",
+    "nb": 3
+  },
+  {
+    "statut": "QUALIFIED",
+    "nb": 1
+  },
+  {
+    "statut": "IGNORED",
+    "nb": 1
+  }
+]

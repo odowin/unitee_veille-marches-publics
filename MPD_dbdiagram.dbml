@@ -1,0 +1,123 @@
+// ============================================================
+//  VEILLE MARCHÉS PUBLICS — UNITEE
+//  MPD — Modèle Physique des Données
+//  Format : dbdiagram.io  →  https://dbdiagram.io/d
+//  Coller ce contenu sur dbdiagram.io pour visualiser le schéma
+// ============================================================
+
+Table source {
+  id_source  int         [pk, increment, note: "Clé primaire"]
+  nom        varchar(100) [not null, unique, note: "Ex: BOAMP, TED, PLACE"]
+  url_base   text
+  actif      tinyint     [default: 1, note: "1 = actif / 0 = désactivé"]
+}
+
+Table acheteur {
+  id_acheteur int          [pk, increment]
+  nom         varchar(255) [not null]
+  siret       varchar(14)  [unique]
+  ville       varchar(150)
+}
+
+Table annonce {
+  id_annonce   int           [pk, increment]
+  id_externe   varchar(100)  [not null, note: "Identifiant fourni par la source"]
+  id_source    int           [not null, ref: > source.id_source]
+  id_acheteur  int           [ref: > acheteur.id_acheteur]
+  titre        varchar(255)  [not null]
+  resume       text
+  description  longtext
+  localisation varchar(150)
+  departement  varchar(3)
+  date_pub     datetime
+  date_limite  datetime
+  budget       decimal(15,2)
+  lien         text
+  statut       varchar(20)   [default: "NEW", note: "NEW | QUALIFIED | IGNORED | RESPONDED"]
+  score        float         [default: 0, note: "Calculé par calcul_score()"]
+  niveau       varchar(10)   [default: "FAIBLE", note: "FAIBLE | MOYEN | ÉLEVÉ"]
+  cree_le      datetime      [default: `CURRENT_TIMESTAMP`]
+  modifie_le   datetime
+
+  indexes {
+    (id_source, id_externe) [unique, name: "uc_source_externe", note: "Déduplication"]
+    statut      [name: "idx_statut"]
+    score       [name: "idx_score"]
+    date_limite [name: "idx_date_limite"]
+    date_pub    [name: "idx_date_pub"]
+  }
+}
+
+Table mot_cle {
+  id_mot_cle int          [pk, increment]
+  mot        varchar(100) [not null, unique, note: "Ex: modulaire, préfabriqué"]
+  poids      int          [default: 1, note: "Utilisé dans le calcul du score"]
+}
+
+Table annonce_mot_cle {
+  id_annonce int [not null, ref: > annonce.id_annonce]
+  id_mot_cle int [not null, ref: > mot_cle.id_mot_cle]
+
+  indexes {
+    (id_annonce, id_mot_cle) [pk, name: "pk_composite"]
+  }
+
+  note: "Table de liaison N:N — clé primaire composite"
+}
+
+Table notification {
+  id_notif   int        [pk, increment]
+  id_annonce int        [not null, ref: > annonce.id_annonce]
+  type       varchar(10) [default: "EMAIL", note: "EMAIL | PUSH | INTERNE"]
+  message    text
+  envoye     tinyint    [default: 0, note: "0 = en attente / 1 = envoyé"]
+  cree_le    datetime   [default: `CURRENT_TIMESTAMP`]
+
+  note: "Générée automatiquement par trigger si score >= 100"
+}
+
+Table log_technique {
+  id_log     int         [pk, increment]
+  action     varchar(100) [not null, note: "INSERT_ANNONCE | DOUBLON_IGNORE | STATUT_CHANGE | BACKUP_OK..."]
+  detail     text
+  id_annonce int
+  statut     varchar(10) [default: "OK", note: "OK | ERREUR | WARN"]
+  cree_le    datetime    [default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    action  [name: "idx_log_action"]
+    statut  [name: "idx_log_statut"]
+    cree_le [name: "idx_log_date"]
+  }
+
+  note: "Traçabilité complète de toutes les opérations SQL"
+}
+
+Table dashboard_stats {
+  id_stat       int           [pk, increment]
+  periode       date          [not null, unique, note: "Une ligne par jour"]
+  nb_detectees  int           [default: 0]
+  nb_qualifiees int           [default: 0]
+  nb_elevees    int           [default: 0]
+  nb_ignorees   int           [default: 0]
+  budget_moyen  decimal(15,2)
+  score_moyen   float
+  refresh_le    datetime      [default: `CURRENT_TIMESTAMP`]
+
+  note: "Agrégats pré-calculés — alimentés par rafraichir_dashboard()"
+}
+
+// ============================================================
+//  RÉSUMÉ DES RELATIONS
+//
+//  source         1 ──< annonce         (une source → plusieurs annonces)
+//  acheteur       1 ──< annonce         (un acheteur → plusieurs annonces)
+//  annonce        >──< mot_cle          (N:N via annonce_mot_cle)
+//  annonce        1 ──< notification    (une annonce → plusieurs notifications)
+//  annonce        1 ──< log_technique   (trace par opération)
+//
+//  Contrainte de déduplication :
+//    UNIQUE(id_source, id_externe) sur annonce
+//    → même annonce relayée par 2 portails = 2 lignes distinctes
+//    → même annonce depuis le même portail = doublon bloqué
+// ============================================================

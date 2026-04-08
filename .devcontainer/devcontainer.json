@@ -1,0 +1,8 @@
+{
+  "name": "Veille Marchés Publics",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/itsmechlark/features/mysql:1": {}
+  },
+  "postCreateCommand": "sudo service mysql start && sudo mysql < sql/00_MASTER.sql"
+}

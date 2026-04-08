@@ -1,0 +1,104 @@
+[
+  {
+    "action": "SCORE_CHANGE",
+    "detail": "score: 40 → 50 | niveau: FAIBLE → MOYEN",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "DASHBOARD_REFRESH",
+    "detail": "Agrégats recalculés pour la période : 2026-04-08",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "STATUT_CHANGE",
+    "detail": "NEW → IGNORED",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "STATUT_CHANGE",
+    "detail": "NEW → QUALIFIED",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "SCORE_CHANGE",
+    "detail": "score: 60 → 70 | niveau: MOYEN → MOYEN",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "SCORE_CHANGE",
+    "detail": "score: 50 → 60 | niveau: MOYEN → MOYEN",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "SCORE_CHANGE",
+    "detail": "score: 40 → 50 | niveau: FAIBLE → MOYEN",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "SCORE_CHANGE",
+    "detail": "score: 10 → 20 | niveau: FAIBLE → FAIBLE",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "SCORE_CHANGE",
+    "detail": "score: 50 → 60 | niveau: MOYEN → MOYEN",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "INSERT_ANNONCE",
+    "detail": "source=BOAMP | score=20 | niveau=FAIBLE",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "SCORE_CHANGE",
+    "detail": "score: 30 → 40 | niveau: FAIBLE → FAIBLE",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "SCORE_CHANGE",
+    "detail": "score: 30 → 40 | niveau: FAIBLE → FAIBLE",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "SCORE_CHANGE",
+    "detail": "score: 20 → 30 | niveau: FAIBLE → FAIBLE",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "INSERT_ANNONCE",
+    "detail": "source=MEGALIS | score=40 | niveau=FAIBLE",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "INSERT_ANNONCE",
+    "detail": "source=BOAMP | score=0 | niveau=FAIBLE",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "INSERT_ANNONCE",
+    "detail": "source=PLACE | score=10 | niveau=FAIBLE",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  },
+  {
+    "action": "INSERT_ANNONCE",
+    "detail": "source=TED | score=30 | niveau=FAIBLE",
+    "statut": "OK",
+    "date": "2026-04-08 11:44:42"
+  }
+]

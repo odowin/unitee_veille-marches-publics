@@ -1,0 +1,738 @@
+à<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veille Marchés Publics — unitee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:       #0a0c0f;
+    --surface:  #111418;
+    --border:   #1e2329;
+    --accent:   #c8f060;
+    --accent2:  #4fc3f7;
+    --accent3:  #ff6b6b;
+    --text:     #e8eaf0;
+    --muted:    #5a6170;
+    --eleve:    #c8f060;
+    --moyen:    #4fc3f7;
+    --faible:   #5a6170;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID NOISE BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 0 32px 64px; }
+
+  /* ── HEADER ── */
+  header {
+    padding: 48px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .logo-block h1 {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .logo-block h1 span { color: var(--accent); }
+
+  .logo-block p {
+    margin-top: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  #last-update {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  #last-update span {
+    display: block;
+    color: var(--accent);
+    font-size: 0.8rem;
+    margin-top: 4px;
+  }
+
+  /* ── KPI ROW ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .kpi::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .kpi:hover { border-color: var(--accent); }
+  .kpi:hover::before { opacity: 1; }
+
+  .kpi-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .kpi-value {
+    font-size: 2.8rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .kpi-value.blue  { color: var(--accent2); }
+  .kpi-value.red   { color: var(--accent3); }
+  .kpi-value.white { color: var(--text); }
+
+  .kpi-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-size: 0.65rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── CHARTS GRID ── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px;
+  }
+
+  .chart-card h3 {
+    font-size: 0.75rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .chart-wrap { position: relative; height: 220px; }
+
+  /* ── ANNONCES TABLE ── */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 48px;
+  }
+
+  .table-card h3 {
+    font-size: 0.75rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(200, 240, 96, 0.03); }
+
+  tbody td {
+    padding: 14px 16px;
+    font-size: 0.85rem;
+    vertical-align: middle;
+  }
+
+  .titre-cell {
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 2px;
+  }
+
+  .badge-eleve  { background: rgba(200,240,96,0.12); color: var(--eleve); border: 1px solid rgba(200,240,96,0.3); }
+  .badge-moyen  { background: rgba(79,195,247,0.12); color: var(--accent2); border: 1px solid rgba(79,195,247,0.3); }
+  .badge-faible { background: rgba(90,97,112,0.15);  color: var(--muted);  border: 1px solid var(--border); }
+
+  .score-bar-wrap { display: flex; align-items: center; gap: 10px; }
+  .score-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 60px;
+  }
+  .score-bar-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.6s ease; }
+  .score-num { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+
+  /* ── LOGS ── */
+  .logs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  @media (max-width: 900px) { .logs-grid { grid-template-columns: 1fr; } }
+
+  .log-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .log-item:last-child { border-bottom: none; }
+
+  .log-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+
+  .log-dot.ok     { background: var(--accent); }
+  .log-dot.erreur { background: var(--accent3); }
+  .log-dot.warn   { background: #ffd54f; }
+
+  .log-action {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .log-detail {
+    font-size: 0.75rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 280px;
+  }
+
+  .log-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── SOURCES BAR ── */
+  .sources-list { display: flex; flex-direction: column; gap: 14px; }
+
+  .source-item { display: flex; flex-direction: column; gap: 6px; }
+
+  .source-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+  }
+
+  .source-name { color: var(--text); }
+  .source-count { color: var(--muted); }
+
+  .source-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .source-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.8s ease;
+  }
+
+  /* ── LOADING ── */
+  .loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .kpi, .chart-card, .table-card, .log-card {
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .kpi:nth-child(1) { animation-delay: 0.05s; }
+  .kpi:nth-child(2) { animation-delay: 0.10s; }
+  .kpi:nth-child(3) { animation-delay: 0.15s; }
+  .kpi:nth-child(4) { animation-delay: 0.20s; }
+  .kpi:nth-child(5) { animation-delay: 0.25s; }
+  .kpi:nth-child(6) { animation-delay: 0.30s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo-block">
+      <h1>Veille <span>Marchés</span> Publics</h1>
+      <p>unitee — bâtiment modulaire · SQL avancé · M1 Data</p>
+    </div>
+    <div id="last-update">
+      Données exportées le<span id="export-date">—</span>
+    </div>
+  </header>
+
+  <!-- KPI -->
+  <div class="section-title">indicateurs clés</div>
+  <div class="kpi-row" id="kpi-row">
+    <div class="loading">Chargement...</div>
+  </div>
+
+  <!-- Charts -->
+  <div class="section-title">analyse</div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3>Répartition par niveau de priorité</h3>
+      <div class="chart-wrap"><canvas id="chartNiveau"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Evolution temporelle des détections</h3>
+      <div class="chart-wrap"><canvas id="chartEvolution"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Répartition géographique</h3>
+      <div class="chart-wrap"><canvas id="chartGeo"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Performance par source</h3>
+      <div id="sources-list" class="sources-list" style="padding-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Table annonces -->
+  <div class="section-title">annonces</div>
+  <div class="table-card">
+    <h3>Toutes les annonces — triées par score</h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Source</th>
+            <th>Localisation</th>
+            <th>Budget</th>
+            <th>Score</th>
+            <th>Niveau</th>
+            <th>Statut</th>
+            <th>Date limite</th>
+          </tr>
+        </thead>
+        <tbody id="annonces-tbody">
+          <tr><td colspan="8" style="padding:32px;text-align:center;color:var(--muted);font-family:'DM Mono',monospace;font-size:0.75rem;">Chargement...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Logs -->
+  <div class="section-title">logs techniques récents</div>
+  <div class="logs-grid">
+    <div class="chart-card log-card" id="logs-container">
+      <h3>Dernières opérations</h3>
+      <div id="logs-list"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Répartition par statut de traitement</h3>
+      <div class="chart-wrap"><canvas id="chartStatut"></canvas></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const BASE = './data/';
+
+// ── Chart defaults ────────────────────────────────────────────────────────────
+Chart.defaults.color = '#5a6170';
+Chart.defaults.font.family = "'DM Mono', monospace";
+Chart.defaults.font.size = 11;
+
+const COLORS = {
+  accent:  '#c8f060',
+  blue:    '#4fc3f7',
+  red:     '#ff6b6b',
+  muted:   '#5a6170',
+  border:  '#1e2329',
+  surface: '#111418',
+};
+
+async function load(file) {
+  const r = await fetch(BASE + file + '?v=' + Date.now());
+  return r.json();
+}
+
+function fmtBudget(v) {
+  if (v === null || v === undefined) return '—';
+  if (v >= 1000000) return (v/1000000).toFixed(1) + ' M€';
+  if (v >= 1000)    return Math.round(v/1000) + ' k€';
+  return v + ' €';
+}
+
+function fmtDate(s) {
+  if (!s || s === 'NULL') return '—';
+  return s.split(' ')[0];
+}
+
+function badgeNiveau(n) {
+  const cls = n === 'ÉLEVÉ' ? 'eleve' : n === 'MOYEN' ? 'moyen' : 'faible';
+  return `<span class="badge badge-${cls}">${n}</span>`;
+}
+
+// ── KPI ───────────────────────────────────────────────────────────────────────
+async function renderKPI() {
+  const d = await load('kpi_global.json');
+  document.getElementById('export-date').textContent =
+    new Date(d.generated_at).toLocaleString('fr-FR');
+
+  const taux = d.total > 0 ? Math.round(100 * d.pertinentes / d.total) : 0;
+
+  document.getElementById('kpi-row').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Total détectés</div>
+      <div class="kpi-value">${d.total}</div>
+      <div class="kpi-sub">${d.aujourd_hui} aujourd'hui</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Pertinents</div>
+      <div class="kpi-value blue">${d.pertinentes}</div>
+      <div class="kpi-sub">score ≥ 50</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Taux pertinence</div>
+      <div class="kpi-value">${taux}<span style="font-size:1.2rem;font-weight:400">%</span></div>
+      <div class="kpi-sub">des annonces</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Score moyen</div>
+      <div class="kpi-value white">${d.score_moyen}</div>
+      <div class="kpi-sub">/ 100+</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Expirées</div>
+      <div class="kpi-value red">${d.expirees}</div>
+      <div class="kpi-sub">hors délai</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Répondues</div>
+      <div class="kpi-value" style="color:var(--accent2)">${d.repondues}</div>
+      <div class="kpi-sub">dossiers déposés</div>
+    </div>
+  `;
+}
+
+// ── Chart Niveau ──────────────────────────────────────────────────────────────
+async function renderNiveau() {
+  const data = await load('repartition_niveau.json');
+  const colorMap = { 'ÉLEVÉ': COLORS.accent, 'MOYEN': COLORS.blue, 'FAIBLE': COLORS.muted };
+  new Chart(document.getElementById('chartNiveau'), {
+    type: 'doughnut',
+    data: {
+      labels: data.map(d => d.niveau),
+      datasets: [{
+        data: data.map(d => d.nb),
+        backgroundColor: data.map(d => colorMap[d.niveau] || COLORS.muted),
+        borderColor: '#0a0c0f',
+        borderWidth: 3,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } }
+      },
+      cutout: '65%',
+    }
+  });
+}
+
+// ── Chart Evolution ───────────────────────────────────────────────────────────
+async function renderEvolution() {
+  const data = await load('evolution_temporelle.json');
+  new Chart(document.getElementById('chartEvolution'), {
+    type: 'line',
+    data: {
+      labels: data.map(d => d.jour),
+      datasets: [{
+        label: 'Annonces',
+        data: data.map(d => d.nb),
+        borderColor: COLORS.accent,
+        backgroundColor: 'rgba(200,240,96,0.08)',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: COLORS.accent,
+        fill: true,
+        tension: 0.3,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: COLORS.border }, ticks: { maxTicksLimit: 6 } },
+        y: { grid: { color: COLORS.border }, beginAtZero: true, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+}
+
+// ── Chart Geo ─────────────────────────────────────────────────────────────────
+async function renderGeo() {
+  const data = await load('repartition_geo.json');
+  new Chart(document.getElementById('chartGeo'), {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.zone.length > 20 ? d.zone.substring(0,20)+'…' : d.zone),
+      datasets: [{
+        label: 'Annonces',
+        data: data.map(d => d.nb),
+        backgroundColor: 'rgba(79,195,247,0.25)',
+        borderColor: COLORS.blue,
+        borderWidth: 1,
+        borderRadius: 2,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: COLORS.border }, beginAtZero: true, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+}
+
+// ── Sources bars ──────────────────────────────────────────────────────────────
+async function renderSources() {
+  const data = await load('top_sources.json');
+  const max = Math.max(...data.map(d => d.nb), 1);
+  document.getElementById('sources-list').innerHTML = data.map(d => `
+    <div class="source-item">
+      <div class="source-header">
+        <span class="source-name">${d.source}</span>
+        <span class="source-count">${d.nb} annonce${d.nb > 1 ? 's' : ''} · score moy. ${d.score_moyen}</span>
+      </div>
+      <div class="source-bar">
+        <div class="source-bar-fill" style="width:${Math.round(100*d.nb/max)}%"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Annonces table ────────────────────────────────────────────────────────────
+async function renderAnnonces() {
+  const data = await load('annonces.json');
+  const maxScore = Math.max(...data.map(d => d.score), 1);
+  document.getElementById('annonces-tbody').innerHTML = data.map(d => `
+    <tr>
+      <td class="titre-cell" title="${d.titre}">${d.titre}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted)">${d.source}</td>
+      <td style="font-size:0.8rem;color:var(--muted)">${d.localisation || '—'}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:0.75rem;white-space:nowrap">${fmtBudget(d.budget)}</td>
+      <td>
+        <div class="score-bar-wrap">
+          <div class="score-bar">
+            <div class="score-bar-fill" style="width:${Math.round(100*d.score/Math.max(maxScore,100))}%"></div>
+          </div>
+          <span class="score-num">${d.score}</span>
+        </div>
+      </td>
+      <td>${badgeNiveau(d.niveau)}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--muted);letter-spacing:0.05em">${d.statut}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted)">${fmtDate(d.date_limite)}</td>
+    </tr>
+  `).join('');
+}
+
+// ── Chart Statut ──────────────────────────────────────────────────────────────
+async function renderStatut() {
+  const data = await load('repartition_statut.json');
+  const colorMap = { NEW: COLORS.accent, QUALIFIED: COLORS.blue, IGNORED: COLORS.muted, RESPONDED: '#ffd54f' };
+  new Chart(document.getElementById('chartStatut'), {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.statut),
+      datasets: [{
+        data: data.map(d => d.nb),
+        backgroundColor: data.map(d => (colorMap[d.statut] || COLORS.muted) + '33'),
+        borderColor: data.map(d => colorMap[d.statut] || COLORS.muted),
+        borderWidth: 1,
+        borderRadius: 2,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: COLORS.border }, beginAtZero: true, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+}
+
+// ── Logs ──────────────────────────────────────────────────────────────────────
+async function renderLogs() {
+  const data = await load('logs_recents.json');
+  document.getElementById('logs-list').innerHTML = data.map(d => `
+    <div class="log-item">
+      <div class="log-dot ${d.statut.toLowerCase()}"></div>
+      <div>
+        <div class="log-action">${d.action}</div>
+        <div class="log-detail">${d.detail || '—'}</div>
+        <div class="log-date">${fmtDate(d.date)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+Promise.all([
+  renderKPI(),
+  renderNiveau(),
+  renderEvolution(),
+  renderGeo(),
+  renderSources(),
+  renderAnnonces(),
+  renderStatut(),
+  renderLogs(),
+]).catch(err => {
+  console.error(err);
+  document.body.innerHTML += `<div style="position:fixed;bottom:20px;right:20px;background:#ff6b6b;color:#000;padding:12px 20px;font-family:monospace;font-size:12px;border-radius:4px;">Erreur de chargement des données JSON.<br>Lance d'abord : python docs/export_data.py</div>`;
+});
+</script>
+</body>
+</html>

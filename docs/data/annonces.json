@@ -1,0 +1,52 @@
+[
+  {
+    "titre": "Test score élevé",
+    "source": "BOAMP",
+    "budget": 1500000.0,
+    "score": 100.0,
+    "niveau": "ÉLEVÉ",
+    "statut": "NEW",
+    "date_limite": "2026-04-13 11:48:52",
+    "localisation": "NULL"
+  },
+  {
+    "titre": "Bâtiments modulaires — nouveau quartier Rennes Eurorennes",
+    "source": "MEGALIS",
+    "budget": 1450000.0,
+    "score": 70.0,
+    "niveau": "MOYEN",
+    "statut": "NEW",
+    "date_limite": "2026-06-07 11:44:42",
+    "localisation": "Ille-et-Vilaine (35)"
+  },
+  {
+    "titre": "Extension préfabriquée aile nord — CHU Toulouse",
+    "source": "TED",
+    "budget": 920000.0,
+    "score": 60.0,
+    "niveau": "MOYEN",
+    "statut": "QUALIFIED",
+    "date_limite": "2026-05-08 11:44:42",
+    "localisation": "Haute-Garonne (31)"
+  },
+  {
+    "titre": "Classes modulaires — école primaire Victor Hugo Bordeaux",
+    "source": "BOAMP",
+    "budget": 320000.0,
+    "score": 40.0,
+    "niveau": "FAIBLE",
+    "statut": "NEW",
+    "date_limite": "2026-07-07 11:44:42",
+    "localisation": "Gironde (33)"
+  },
+  {
+    "titre": "Base vie de chantier — contournement A89 Lyon",
+    "source": "PLACE",
+    "budget": 85000.0,
+    "score": 20.0,
+    "niveau": "FAIBLE",
+    "statut": "IGNORED",
+    "date_limite": "2026-05-23 11:44:42",
+    "localisation": "Rhône (69)"
+  }
+]

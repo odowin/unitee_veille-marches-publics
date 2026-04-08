@@ -1,0 +1,22 @@
+[
+  {
+    "source": "BOAMP",
+    "nb": 2,
+    "score_moyen": 70.0
+  },
+  {
+    "source": "MEGALIS",
+    "nb": 1,
+    "score_moyen": 70.0
+  },
+  {
+    "source": "PLACE",
+    "nb": 1,
+    "score_moyen": 20.0
+  },
+  {
+    "source": "TED",
+    "nb": 1,
+    "score_moyen": 60.0
+  }
+]
